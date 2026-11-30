@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регистрация в соцсети</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<form class="reg-form" id="regForm" novalidate>
+  <h1>Создать аккаунт</h1>
+
+  <fieldset>
+    <legend>Личные данные</legend>
+
+    <div class="field">
+      <label for="name">Имя *</label>
+      <input type="text" id="name" name="name" placeholder="Ваше имя">
+      <span class="error" id="err-name"></span>
+    </div>
+
+    <div class="field">
+      <label for="surname">Фамилия *</label>
+      <input type="text" id="surname" name="surname" placeholder="Ваша фамилия">
+      <span class="error" id="err-surname"></span>
+    </div>
+
+    <div class="field">
+      <label for="birth">Дата рождения *</label>
+      <input type="date" id="birth" name="birth">
+      <span class="error" id="err-birth"></span>
+    </div>
+
+    <div class="field">
+      <label>Пол *</label>
+      <div class="radio-group">
+        <label><input type="radio" name="gender" value="m"> Мужской</label>
+        <label><input type="radio" name="gender" value="f"> Женский</label>
+      </div>
+      <span class="error" id="err-gender"></span>
+    </div>
+
+    <div class="field">
+      <label for="bio">О себе</label>
+      <textarea id="bio" name="bio" rows="3" placeholder="Пара слов о себе"></textarea>
+      <span class="error" id="err-bio"></span>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Контакты</legend>
+
+    <div class="field">
+      <label for="email">E-mail *</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com">
+      <span class="error" id="err-email"></span>
+    </div>
+
+    <div class="field">
+      <label for="phone">Телефон</label>
+      <input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__">
+      <span class="error" id="err-phone"></span>
+    </div>
+
+    <div class="field">
+      <label for="site">Сайт</label>
+      <input type="url" id="site" name="site" placeholder="https://example.com">
+      <span class="error" id="err-site"></span>
+    </div>
+
+    <div class="field">
+      <label for="country">Страна</label>
+      <select id="country" name="country">
+        <optgroup label="СНГ">
+          <option value="ru">Россия</option>
+          <option value="kz">Казахстан</option>
+          <option value="by">Беларусь</option>
+        </optgroup>
+        <optgroup label="Другие">
+          <option value="us">США</option>
+          <option value="de">Германия</option>
+        </optgroup>
+      </select>
+      <span class="error" id="err-country"></span>
+    </div>
+
+    <div class="field">
+      <label for="city">Город</label>
+      <input type="text" id="city" name="city" list="cities" placeholder="Начните вводить город">
+      <datalist id="cities">
+        <option value="Москва">
+        <option value="Санкт-Петербург">
+        <option value="Казань">
+        <option value="Новосибирск">
+      </datalist>
+      <span class="error" id="err-city"></span>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Данные аккаунта</legend>
+
+    <div class="field">
+      <label for="login">Логин *</label>
+      <input type="text" id="login" name="login" placeholder="Придумайте логин">
+      <span class="error" id="err-login"></span>
+    </div>
+
+    <div class="field">
+      <label for="pass">Пароль *</label>
+      <input type="password" id="pass" name="pass" placeholder="Не менее 8 символов">
+      <span class="error" id="err-pass"></span>
+    </div>
+
+    <div class="field">
+      <label for="pass2">Повтор пароля *</label>
+      <input type="password" id="pass2" name="pass2" placeholder="Повторите пароль">
+      <span class="error" id="err-pass2"></span>
+    </div>
+
+    <div class="field">
+      <label for="avatar">Аватар</label>
+      <input type="file" id="avatar" name="avatar" accept="image/*">
+      <span class="error" id="err-avatar"></span>
+    </div>
+
+    <div class="field">
+      <label for="age">Возраст: <output id="ageOut" for="age">18</output></label>
+      <input type="range" id="age" name="age" min="14" max="99" value="18">
+    </div>
+
+    <div class="field checkbox">
+      <label>
+        <input type="checkbox" id="agree" name="agree">
+        Я согласен с правилами и политикой конфиденциальности *
+      </label>
+      <span class="error" id="err-agree"></span>
+    </div>
+  </fieldset>
+
+  <button type="submit">Зарегистрироваться</button>
+  <button type="reset" class="secondary">Очистить</button>
+</form>
+
+<div class="success-box" id="successBox">
+  <h2>Регистрация успешна!</h2>
+  <pre id="successData"></pre>
+</div>
+
+<script>
+  const form = document.getElementById('regForm');
+  const age = document.getElementById('age');
+  const ageOut = document.getElementById('ageOut');
+  const successBox = document.getElementById('successBox');
+  const successData = document.getElementById('successData');
+
+  age.addEventListener('input', () => ageOut.value = age.value);
+
+  function setError(id, message) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = message || '';
+    el.style.display = message ? 'block' : 'none';
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.error').forEach(el => {
+      el.textContent = '';
+      el.style.display = 'none';
+    });
+    document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+  }
+
+  function markInvalid(input) {
+    if (input) input.classList.add('invalid');
+  }
+
+  function validateName() {
+    const v = form.name.value.trim();
+    if (!v) { setError('err-name', 'Имя обязательно для заполнения'); markInvalid(form.name); return false; }
+    if (v.length < 2) { setError('err-name', 'Имя должно содержать минимум 2 символа'); markInvalid(form.name); return false; }
+    if (!/^[А-Яа-яЁёA-Za-z\- ]+$/.test(v)) {
+      setError('err-name', 'Имя может содержать только буквы, пробел и дефис');
+      markInvalid(form.name); return false;
+    }
+    setError('err-name', ''); return true;
+  }
+
+  function validateSurname() {
+    const v = form.surname.value.trim();
+    if (!v) { setError('err-surname', 'Фамилия обязательна для заполнения'); markInvalid(form.surname); return false; }
+    if (v.length < 2) { setError('err-surname', 'Фамилия должна содержать минимум 2 символа'); markInvalid(form.surname); return false; }
+    if (!/^[А-Яа-яЁёA-Za-z\- ]+$/.test(v)) {
+      setError('err-surname', 'Фамилия может содержать только буквы, пробел и дефис');
+      markInvalid(form.surname); return false;
+    }
+    setError('err-surname', ''); return true;
+  }
+
+  function validateBirth() {
+    const v = form.birth.value;
+    if (!v) { setError('err-birth', 'Дата рождения обязательна'); markInvalid(form.birth); return false; }
+    const d = new Date(v);
+    const now = new Date();
+    if (isNaN(d.getTime())) {
+      setError('err-birth', 'Некорректная дата');
+      markInvalid(form.birth); return false;
+    }
+    if (d > now) {
+      setError('err-birth', 'Дата рождения не может быть в будущем');
+      markInvalid(form.birth); return false;
+    }
+    const ageVal = (now - d) / (1000 * 60 * 60 * 24 * 365.25);
+    if (ageVal < 14) {
+      setError('err-birth', 'Регистрация доступна с 14 лет');
+      markInvalid(form.birth); return false;
+    }
+    if (ageVal > 120) {
+      setError('err-birth', 'Укажите реальную дату рождения');
+      markInvalid(form.birth); return false;
+    }
+    setError('err-birth', ''); return true;
+  }
+
+  function validateGender() {
+    const checked = form.querySelector('input[name="gender"]:checked');
+    if (!checked) { setError('err-gender', 'Выберите пол'); return false; }
+    setError('err-gender', ''); return true;
+  }
+
+  function validateBio() {
+    const v = form.bio.value.trim();
+    if (v.length > 500) {
+      setError('err-bio', 'Не более 500 символов');
+      markInvalid(form.bio); return false;
+    }
+    setError('err-bio', ''); return true;
+  }
+
+  function validateEmail() {
+    const v = form.email.value.trim();
+    if (!v) { setError('err-email', 'E-mail обязателен для заполнения'); markInvalid(form.email); return false; }
+    // Простая, но рабочая проверка e-mail
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!re.test(v)) {
+      setError('err-email', 'Введите корректный e-mail (например, user@mail.ru)');
+      markInvalid(form.email); return false;
+    }
+    setError('err-email', ''); return true;
+  }
+
+  function validatePhone() {
+    const v = form.phone.value.trim();
+    if (!v) { setError('err-phone', ''); return true; } // необязательное
+    // Разрешаем цифры, пробелы, +, -, (, )
+    if (!/^\+?[\d\s\-()]{7,20}$/.test(v)) {
+      setError('err-phone', 'Некорректный номер телефона');
+      markInvalid(form.phone); return false;
+    }
+    const digits = v.replace(/\D/g, '');
+    if (digits.length < 7 || digits.length > 15) {
+      setError('err-phone', 'Номер должен содержать от 7 до 15 цифр');
+      markInvalid(form.phone); return false;
+    }
+    setError('err-phone', ''); return true;
+  }
+
+  function validateSite() {
+    const v = form.site.value.trim();
+    if (!v) { setError('err-site', ''); return true; } // необязательное
+    try {
+      const u = new URL(v);
+      if (!/^https?:$/.test(u.protocol)) throw new Error();
+    } catch {
+      setError('err-site', 'Введите корректный URL, начиная с http:// или https://');
+      markInvalid(form.site); return false;
+    }
+    setError('err-site', ''); return true;
+  }
+
+  function validateCity() {
+    const v = form.city.value.trim();
+    if (!v) { setError('err-city', ''); return true; }
+    if (!/^[А-Яа-яЁёA-Za-z\- ]+$/.test(v)) {
+      setError('err-city', 'Город может содержать только буквы, пробел и дефис');
+      markInvalid(form.city); return false;
+    }
+    setError('err-city', ''); return true;
+  }
+
+  function validateLogin() {
+    const v = form.login.value.trim();
+    if (!v) { setError('err-login', 'Логин обязателен для заполнения'); markInvalid(form.login); return false; }
+    if (v.length < 3 || v.length > 20) {
+      setError('err-login', 'Логин должен быть от 3 до 20 символов');
+      markInvalid(form.login); return false;
+    }
+    if (!/^[A-Za-z0-9_]+$/.test(v)) {
+      setError('err-login', 'Логин может содержать только латиницу, цифры и _');
+      markInvalid(form.login); return false;
+    }
+    setError('err-login', ''); return true;
+  }
+
+  function validatePass() {
+    const v = form.pass.value;
+    if (!v) { setError('err-pass', 'Пароль обязателен для заполнения'); markInvalid(form.pass); return false; }
+    if (v.length < 8) {
+      setError('err-pass', 'Пароль должен содержать минимум 8 символов');
+      markInvalid(form.pass); return false;
+    }
+    if (!/[A-Za-z]/.test(v) || !/\d/.test(v)) {
+      setError('err-pass', 'Пароль должен содержать и буквы, и цифры');
+      markInvalid(form.pass); return false;
+    }
+    setError('err-pass', ''); return true;
+  }
+
+  function validatePass2() {
+    const v = form.pass2.value;
+    if (!v) { setError('err-pass2', 'Повторите пароль'); markInvalid(form.pass2); return false; }
+    if (v !== form.pass.value) {
+      setError('err-pass2', 'Пароли не совпадают');
+      markInvalid(form.pass2); return false;
+    }
+    setError('err-pass2', ''); return true;
+  }
+
+  function validateAvatar() {
+    const f = form.avatar.files[0];
+    if (!f) { setError('err-avatar', ''); return true; }
+    if (!f.type.startsWith('image/')) {
+      setError('err-avatar', 'Файл должен быть изображением');
+      markInvalid(form.avatar); return false;
+    }
+    if (f.size > 2 * 1024 * 1024) {
+      setError('err-avatar', 'Размер файла не должен превышать 2 МБ');
+      markInvalid(form.avatar); return false;
+    }
+    setError('err-avatar', ''); return true;
+  }
+
+  function validateAgree() {
+    if (!form.agree.checked) {
+      setError('err-agree', 'Необходимо согласиться с правилами');
+      return false;
+    }
+    setError('err-agree', ''); return true;
+  }
+
+  // ---------- Обработчики на потерю фокуса (валидация по мере заполнения) ----------
+  form.name.addEventListener('blur', validateName);
+  form.surname.addEventListener('blur', validateSurname);
+  form.birth.addEventListener('blur', validateBirth);
+  form.bio.addEventListener('blur', validateBio);
+  form.email.addEventListener('blur', validateEmail);
+  form.phone.addEventListener('blur', validatePhone);
+  form.site.addEventListener('blur', validateSite);
+  form.city.addEventListener('blur', validateCity);
+  form.login.addEventListener('blur', validateLogin);
+  form.pass.addEventListener('blur', validatePass);
+  form.pass2.addEventListener('blur', validatePass2);
+  form.avatar.addEventListener('change', validateAvatar);
+  form.querySelectorAll('input[name="gender"]').forEach(r =>
+    r.addEventListener('change', validateGender));
+  form.agree.addEventListener('change', validateAgree);
+
+  // ---------- Отправка формы ----------
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearErrors();
+
+    const checks = [
+      validateName(), validateSurname(), validateBirth(),
+      validateGender(), validateBio(), validateEmail(),
+      validatePhone(), validateSite(), validateCity(),
+      validateLogin(), validatePass(), validatePass2(),
+      validateAvatar(), validateAgree()
+    ];
+
+    if (checks.includes(false)) {
+      // Прокрутим к первой ошибке
+      const firstInvalid = form.querySelector('.invalid') ||
+                           document.querySelector('.error[style*="block"]');
+      if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      successBox.style.display = 'none';
+      return;
+    }
+
+    // Собираем данные
+    const data = {
+      'Имя': form.name.value.trim(),
+      'Фамилия': form.surname.value.trim(),
+      'Дата рождения': form.birth.value,
+      'Пол': form.querySelector('input[name="gender"]:checked').value === 'm' ? 'Мужской' : 'Женский',
+      'О себе': form.bio.value.trim() || '—',
+      'E-mail': form.email.value.trim(),
+      'Телефон': form.phone.value.trim() || '—',
+      'Сайт': form.site.value.trim() || '—',
+      'Страна': form.country.options[form.country.selectedIndex].text,
+      'Город': form.city.value.trim() || '—',
+      'Логин': form.login.value.trim(),
+      'Возраст': form.age.value,
+      'Аватар': form.avatar.files[0] ? form.avatar.files[0].name : '—',
+      'Согласие': 'да'
+    };
+
+    // Вывод данных на экран
+    successData.textContent = Object.entries(data)
+      .map(([k, v]) => `${k}: ${v}`)
+      .join('\n');
+    successBox.style.display = 'block';
+    successBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Очистка формы
+    form.reset();
+    ageOut.value = form.age.value;
+    clearErrors();
+  });
+
+  // Очистка ошибок при reset
+  form.addEventListener('reset', function () {
+    clearErrors();
+    successBox.style.display = 'none';
+  });
+</script>
+
+</body>
+</html>
