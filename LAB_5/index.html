@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа — Вариант 1</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: #ffffff;
+            color: #cc0000;
+            padding: 40px 20px;
+            min-height: 100vh;
+            letter-spacing: 0.3px;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #cc0000;
+            font-size: 32px;
+            font-weight: normal;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        h1::after {
+            content: '';
+            display: block;
+            width: 120px;
+            height: 2px;
+            margin: 18px auto 40px;
+            background: #cc0000;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #cc0000;
+            border-left: 4px solid #cc0000;
+            padding: 24px 26px;
+            margin-bottom: 22px;
+            border-radius: 4px;
+        }
+
+        h2 {
+            color: #cc0000;
+            font-size: 19px;
+            font-weight: normal;
+            letter-spacing: 1.5px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #cc0000;
+        }
+
+        p {
+            line-height: 1.7;
+            margin: 8px 0;
+            color: #cc0000;
+            font-size: 15px;
+        }
+
+        p i {
+            color: #cc0000;
+            opacity: 0.75;
+            font-size: 13.5px;
+        }
+
+        button {
+            background: #ffffff;
+            color: #cc0000;
+            border: 1.5px solid #cc0000;
+            padding: 10px 26px;
+            border-radius: 2px;
+            font-size: 14px;
+            font-family: 'Georgia', serif;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 14px;
+            transition: all 0.25s ease;
+        }
+
+        button:hover {
+            background: #cc0000;
+            color: #ffffff;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .result {
+            display: none;
+            margin-top: 18px;
+            padding: 12px 16px;
+            background: #ffffff;
+            border-left: 3px solid #cc0000;
+            border-radius: 2px;
+            color: #cc0000;
+            font-size: 15px;
+            line-height: 1.6;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        .result b {
+            color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Лабораторная работа · Вариант 1</h1>
+
+    <div class="card">
+        <h2>Задание 1 · Проверка числа на простоту</h2>
+        <p>Введите число, и программа определит, является ли оно простым.</p>
+        <button onclick="runTask1()">Ввести число</button>
+        <div class="result" id="task1-res"></div>
+    </div>
+
+    <div class="card">
+        <h2>Задание 2 · Часть А · Сумма элементов</h2>
+        <p>Сумма элементов массива от начала до первого элемента, синус которого положителен.</p>
+        <p><i>Введите числа через запятую или пробел</i></p>
+        <button onclick="runTask2A()">Ввести массив</button>
+        <div class="result" id="task2a-res"></div>
+    </div>
+
+    <div class="card">
+        <h2>Задание 2 · Часть Б · Удаление элементов</h2>
+        <p>Удалить элементы, модуль целой части которых — число, все цифры которого чётные.</p>
+        <p><i>Введите числа через запятую или пробел</i></p>
+        <button onclick="runTask2B()">Ввести массив</button>
+        <div class="result" id="task2b-res"></div>
+    </div>
+
+    <div class="card">
+        <h2>Задание 4 · Подсчёт слогов</h2>
+        <p>Введите слово, программа посчитает количество слогов (гласных букв).</p>
+        <button onclick="runTask4()">Ввести слово</button>
+        <div class="result" id="task4-res"></div>
+    </div>
+
+</div>
+
+<script>
+    function showResult(id, text) {
+        const el = document.getElementById(id);
+        el.innerHTML = text;
+        el.style.display = 'block';
+    }
+
+    function runTask1() {
+        let input = prompt("Введите целое число:");
+        if (input === null || input.trim() === "") return;
+
+        let num = parseInt(input);
+        if (isNaN(num)) {
+            alert("Пожалуйста, введите корректное целое число.");
+            return;
+        }
+
+        let isPrime = true;
+        if (num <= 1) {
+            isPrime = false;
+        } else {
+            for (let i = 2; i <= Math.sqrt(num); i++) {
+                if (num % i === 0) {
+                    isPrime = false;
+                    break;
+                }
+            }
+        }
+
+        let msg = isPrime
+            ? `${num} — <b>простое</b> число`
+            : `${num} — <b>не простое</b> число (составное)`;
+        showResult('task1-res', msg);
+    }
+
+    function parseArrayInput(input) {
+        return input
+            .split(/[\s,]+/)
+            .filter(s => s !== "")
+            .map(Number)
+            .filter(n => !isNaN(n));
+    }
+
+    function runTask2A() {
+        let input = prompt("Введите числа через запятую или пробел:");
+        if (input === null || input.trim() === "") return;
+
+        let arr = parseArrayInput(input);
+        if (arr.length === 0) {
+            alert("Вы не ввели ни одного числа.");
+            return;
+        }
+
+        let sum = 0;
+        let found = false;
+        for (let i = 0; i < arr.length; i++) {
+            if (Math.sin(arr[i]) > 0) {
+                sum += arr[i];
+                found = true;
+                break;
+            }
+            sum += arr[i];
+        }
+
+        if (found) {
+            showResult('task2a-res',
+                `Массив: [${arr.join(', ')}]<br>Сумма до первого элемента с положительным синусом: <b>${sum}</b>`);
+        } else {
+            showResult('task2a-res',
+                `В массиве нет элементов с положительным синусом.<br>Сумма всех: <b>${sum}</b>`);
+        }
+    }
+
+    function runTask2B() {
+        let input = prompt("Введите числа через запятую или пробел:");
+        if (input === null || input.trim() === "") return;
+
+        let arr = parseArrayInput(input);
+        if (arr.length === 0) {
+            alert("Вы не ввели ни одного числа.");
+            return;
+        }
+
+        function allDigitsEven(num) {
+            let str = Math.abs(Math.trunc(num)).toString();
+            for (let i = 0; i < str.length; i++) {
+                if (parseInt(str[i]) % 2 !== 0) return false;
+            }
+            return true;
+        }
+
+        let filtered = arr.filter(item => !allDigitsEven(item));
+
+        showResult('task2b-res',
+            `Исходный: [${arr.join(', ')}]<br>Осталось: [<b>${filtered.join(', ')}</b>]`);
+    }
+
+    function runTask4() {
+        let input = prompt("Введите слово:");
+        if (input === null || input.trim() === "") return;
+
+        let word = input.trim().toLowerCase();
+        const vowels = "аеёиоуыэюя";
+        let count = 0;
+
+        for (let char of word) {
+            if (vowels.includes(char)) count++;
+        }
+
+        showResult('task4-res',
+            `Слово: "${input.trim()}"<br>Количество слогов (гласных): <b>${count}</b>`);
+    }
+</script>
+</body>
+</html>
