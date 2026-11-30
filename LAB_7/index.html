@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TodoMatic</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; color: #333; }
+        .todoapp { background: #fff; max-width: 600px; margin: 2rem auto; padding: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+        h1 { text-align: center; font-weight: 300; }
+        .btn { padding: 0.6rem 1rem; border: 1px solid #333; background: #fff; cursor: pointer; font-size: 1rem; }
+        .btn:hover { background: #333; color: #fff; }
+        .btn__primary { background: #228bec; border-color: #228bec; color: #fff; }
+        .btn__danger { background: #ca3c3c; border-color: #bd2130; color: #fff; }
+        .btn-group { display: flex; gap: 0.8rem; margin-top: 0.8rem; }
+        .input__lg { width: 100%; padding: 1rem; font-size: 1.2rem; border: 2px solid #333; }
+        .todo-list { list-style: none; padding: 0; }
+        .todo { border-bottom: 1px solid #e0e0e0; padding: 1rem 0; }
+        .c-cb { display: flex; align-items: center; gap: 1rem; }
+        .c-cb input { width: 1.5rem; height: 1.5rem; }
+        .todo-text { width: 100%; padding: 0.8rem; font-size: 1.1rem; border: 2px solid #565656; margin-bottom: 0.8rem; }
+        .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+        .toggle-btn { border: 1px solid #d3d3d3; background: #f8f8f8; }
+        .toggle-btn[aria-pressed="true"] { background: #333; color: #fff; }
+    </style>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        function Form(props) {
+            const [name, setName] = React.useState("");
+            function handleSubmit(e) {
+                e.preventDefault();
+                if (name.trim() === "") return;
+                props.addTask(name);
+                setName("");
+            }
+            return (
+                <form onSubmit={handleSubmit}>
+                    <h2><label htmlFor="new-todo-input">What needs to be done?</label></h2>
+                    <input type="text" id="new-todo-input" className="input__lg" value={name} onChange={(e) => setName(e.target.value)} />
+                    <button type="submit" className="btn btn__primary">Add</button>
+                </form>
+            );
+        }
+
+        function FilterButton(props) {
+            return (
+                <button type="button" className="btn toggle-btn" aria-pressed={props.isPressed} onClick={() => props.setFilter(props.name)}>
+                    <span className="visually-hidden">Show </span>
+                    <span>{props.name}</span>
+                    <span className="visually-hidden"> tasks</span>
+                </button>
+            );
+        }
+
+        function Todo(props) {
+            const [isEditing, setEditing] = React.useState(false);
+            const [newName, setNewName] = React.useState("");
+
+            function handleSubmit(e) {
+                e.preventDefault();
+                if (newName.trim() === "") return;
+                props.editTask(props.id, newName);
+                setNewName("");
+                setEditing(false);
+            }
+
+            const editingTemplate = (
+                <form onSubmit={handleSubmit}>
+                    <label htmlFor={props.id}>New name for {props.name}</label>
+                    <input id={props.id} className="todo-text" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} />
+                    <div className="btn-group">
+                        <button type="button" className="btn" onClick={() => setEditing(false)}>Cancel</button>
+                        <button type="submit" className="btn btn__primary">Save</button>
+                    </div>
+                </form>
+            );
+
+            const viewTemplate = (
+                <div>
+                    <div className="c-cb">
+                        <input id={props.id} type="checkbox" defaultChecked={props.completed} onChange={() => props.toggleTaskCompleted(props.id)} />
+                        <label htmlFor={props.id}>{props.name}</label>
+                    </div>
+                    <div className="btn-group">
+                        <button type="button" className="btn" onClick={() => setEditing(true)}>Edit</button>
+                        <button type="button" className="btn btn__danger" onClick={() => props.deleteTask(props.id)}>Delete</button>
+                    </div>
+                </div>
+            );
+
+            return <li className="todo">{isEditing ? editingTemplate : viewTemplate}</li>;
+        }
+
+        const FILTER_MAP = {
+            All: () => true,
+            Active: (task) => !task.completed,
+            Completed: (task) => task.completed,
+        };
+        const FILTER_NAMES = Object.keys(FILTER_MAP);
+
+        function App(props) {
+            const [tasks, setTasks] = React.useState(props.tasks);
+            const [filter, setFilter] = React.useState("All");
+
+            function addTask(name) {
+                const newTask = { id: `todo-${Date.now()}`, name, completed: false };
+                setTasks([...tasks, newTask]);
+            }
+            function toggleTaskCompleted(id) {
+                setTasks(tasks.map(task => task.id === id ? { ...task, completed: !task.completed } : task));
+            }
+            function deleteTask(id) {
+                setTasks(tasks.filter(task => task.id !== id));
+            }
+            function editTask(id, newName) {
+                setTasks(tasks.map(task => task.id === id ? { ...task, name: newName } : task));
+            }
+
+            const taskList = tasks.filter(FILTER_MAP[filter]).map(task => (
+                <Todo key={task.id} id={task.id} name={task.name} completed={task.completed} toggleTaskCompleted={toggleTaskCompleted} deleteTask={deleteTask} editTask={editTask} />
+            ));
+
+            const filterList = FILTER_NAMES.map(name => (
+                <FilterButton key={name} name={name} isPressed={name === filter} setFilter={setFilter} />
+            ));
+
+            const tasksNoun = taskList.length !== 1 ? "tasks" : "task";
+            const headingText = `${taskList.length} ${tasksNoun} remaining`;
+
+            return (
+                <div className="todoapp">
+                    <h1>TodoMatic</h1>
+                    <Form addTask={addTask} />
+                    <div className="btn-group">{filterList}</div>
+                    <h2>{headingText}</h2>
+                    <ul className="todo-list">{taskList}</ul>
+                </div>
+            );
+        }
+
+        const DATA = [
+            { id: "todo-0", name: "Eat", completed: true },
+            { id: "todo-1", name: "Sleep", completed: false },
+            { id: "todo-2", name: "Repeat", completed: false },
+        ];
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App tasks={DATA} />);
+    </script>
+</body>
+</html>
