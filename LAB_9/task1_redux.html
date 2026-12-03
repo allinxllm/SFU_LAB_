@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор продуктов (Redux)</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f4; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        form { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        input.error { border-color: red; }
+        button { padding: 8px 15px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #218838; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f8f9fa; }
+        tr:hover { background: #f1f1f1; cursor: pointer; }
+        .total { font-size: 1.2em; font-weight: bold; text-align: right; }
+        .btn-del { background: #dc3545; margin-left: 5px; }
+        .btn-del:hover { background: #c82333; }
+        .btn-edit { background: #ffc107; color: #000; }
+        .btn-edit:hover { background: #e0a800; }
+    </style>
+    <!-- Подключаем React, ReactDOM, Babel, Redux и React-Redux -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/redux@4.2.1/dist/redux.min.js"></script>
+    <script src="https://unpkg.com/react-redux@8.1.3/dist/react-redux.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { createStore } = Redux;
+        const { Provider, useSelector, useDispatch } = ReactRedux;
+
+        // Actions
+        const ADD_PRODUCT = 'ADD_PRODUCT';
+        const DELETE_PRODUCT = 'DELETE_PRODUCT';
+        const EDIT_PRODUCT = 'EDIT_PRODUCT';
+
+        const addProduct = (product) => ({ type: ADD_PRODUCT, payload: product });
+        const deleteProduct = (id) => ({ type: DELETE_PRODUCT, payload: id });
+        const editProduct = (product) => ({ type: EDIT_PRODUCT, payload: product });
+
+        // Reducer
+        const initialState = { products: [] };
+        
+        function productsReducer(state = initialState, action) {
+            switch (action.type) {
+                case ADD_PRODUCT:
+                    return { ...state, products: [...state.products, { id: Date.now(), ...action.payload }] };
+                case DELETE_PRODUCT:
+                    return { ...state, products: state.products.filter(p => p.id !== action.payload) };
+                case EDIT_PRODUCT:
+                    return {
+                        ...state,
+                        products: state.products.map(p => p.id === action.payload.id ? { ...p, ...action.payload } : p)
+                    };
+                default:
+                    return state;
+            }
+        }
+
+        const store = createStore(productsReducer);
+
+        function App() {
+            const products = useSelector(state => state.products);
+            const dispatch = useDispatch();
+
+            const [form, setForm] = React.useState({ name: "", price: "", qty: "" });
+            const [errors, setErrors] = React.useState({});
+            const [editId, setEditId] = React.useState(null);
+
+            const handleChange = (e) => {
+                setForm({ ...form, [e.target.name]: e.target.value });
+                setErrors({ ...errors, [e.target.name]: false });
+            };
+
+            const validate = () => {
+                const newErrors = {};
+                if (!form.name.trim()) newErrors.name = true;
+                if (!form.price || isNaN(form.price) || Number(form.price) <= 0) newErrors.price = true;
+                if (!form.qty || isNaN(form.qty) || Number(form.qty) <= 0 || !Number.isInteger(Number(form.qty))) newErrors.qty = true;
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!validate()) return;
+
+                const productData = {
+                    name: form.name.trim(),
+                    price: Number(form.price),
+                    qty: Number(form.qty)
+                };
+
+                if (editId !== null) {
+                    dispatch(editProduct({ id: editId, ...productData }));
+                    setEditId(null);
+                } else {
+                    dispatch(addProduct(productData));
+                }
+                setForm({ name: "", price: "", qty: "" });
+            };
+
+            const handleDelete = (id, e) => {
+                e.stopPropagation();
+                dispatch(deleteProduct(id));
+                if (editId === id) setEditId(null);
+            };
+
+            const handleEdit = (product, e) => {
+                if (e) e.stopPropagation();
+                setForm({ name: product.name, price: product.price, qty: product.qty });
+                setEditId(product.id);
+            };
+
+            const total = products.reduce((sum, p) => sum + (p.price * p.qty), 0);
+
+            return (
+                <div className="container">
+                    <h2>Калькулятор продуктов (Redux)</h2>
+                    <form onSubmit={handleSubmit}>
+                        <input name="name" placeholder="Название" value={form.name} onChange={handleChange} className={errors.name ? "error" : ""} />
+                        <input name="price" type="number" placeholder="Цена" value={form.price} onChange={handleChange} className={errors.price ? "error" : ""} />
+                        <input name="qty" type="number" placeholder="Кол-во" value={form.qty} onChange={handleChange} className={errors.qty ? "error" : ""} />
+                        <button type="submit">{editId ? "Сохранить" : "Добавить"}</button>
+                    </form>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Цена</th>
+                                <th>Кол-во</th>
+                                <th>Сумма</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {products.map(p => (
+                                <tr key={p.id} onDoubleClick={() => handleEdit(p)}>
+                                    <td>{p.name}</td>
+                                    <td>{p.price}</td>
+                                    <td>{p.qty}</td>
+                                    <td>{p.price * p.qty}</td>
+                                    <td>
+                                        <button className="btn-edit" onClick={(e) => handleEdit(p, e)}>✎</button>
+                                        <button className="btn-del" onClick={(e) => handleDelete(p.id, e)}>✖</button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                    <div className="total">Итого: {total} руб.</div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(
+            <Provider store={store}>
+                <App />
+            </Provider>
+        );
+    </script>
+</body>
+</html>
