@@ -5,7 +5,7 @@
 ```bash
 npm install
 npm run dev
-
+```
 Демо-аккаунты:
 
 - пользователь: user@carshare.ru / user123
